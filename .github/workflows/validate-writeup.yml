@@ -27,10 +27,17 @@ jobs:
           echo "EOF" >> $GITHUB_OUTPUT
 
       - name: Validate frontmatter
+        env:
+          WRITEUP_GIT_NICKNAME: ${{ github.event.pull_request.user.login }}
         run: |
           FILES="${{ steps.changed.outputs.files }}"
           if [ -z "$FILES" ]; then
             echo "No writeup files changed."
             exit 0
           fi
-          echo "$FILES" | xargs python scripts/validate_frontmatter.py
+          while IFS= read -r file; do
+            if [ -z "$file" ]; then
+              continue
+            fi
+            python scripts/validate_frontmatter.py "$file"
+          done <<< "$FILES"
